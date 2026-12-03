@@ -37,7 +37,8 @@ class SubmissionService {
       throw err;
     }
 
-    const targetDate = submission_date || new Date().toISOString().split("T")[0];
+    const targetDate =
+      submission_date || new Date().toISOString().split("T")[0];
 
     // Check for duplicate submission for this date
     const { data: existingSub } = await supabaseAdmin
@@ -49,7 +50,9 @@ class SubmissionService {
       .single();
 
     if (existingSub) {
-      const err = new Error(`You have already submitted a safety form for this site on ${targetDate}.`);
+      const err = new Error(
+        `You have already submitted a safety form for this site on ${targetDate}.`,
+      );
       err.status = 409;
       throw err;
     }
@@ -95,7 +98,9 @@ class SubmissionService {
         .upsert({ user_id: userId, site_id: site_id });
 
       if (userSiteError) {
-        throw new Error(`Failed to assign worker to site: ${userSiteError.message}`);
+        throw new Error(
+          `Failed to assign worker to site: ${userSiteError.message}`,
+        );
       }
 
       // Handle photo uploads to Supabase Storage
@@ -145,16 +150,18 @@ class SubmissionService {
     } catch (err) {
       // Rollback: delete submission (cascade handles photos in DB)
       await supabaseAdmin.from("submissions").delete().eq("id", submission.id);
-      
+
       // Rollback: delete photos in storage
       const { data: filesList } = await supabaseAdmin.storage
         .from("safety-photos")
         .list(submission.id);
       if (filesList && filesList.length > 0) {
-        const pathsToDelete = filesList.map(file => `${submission.id}/${file.name}`);
+        const pathsToDelete = filesList.map(
+          (file) => `${submission.id}/${file.name}`,
+        );
         await supabaseAdmin.storage.from("safety-photos").remove(pathsToDelete);
       }
-      
+
       err.status = 500;
       throw err;
     }
@@ -307,9 +314,11 @@ class SubmissionService {
     const { data: filesList } = await supabaseAdmin.storage
       .from("safety-photos")
       .list(submissionId);
-    
+
     if (filesList && filesList.length > 0) {
-      const pathsToDelete = filesList.map(file => `${submissionId}/${file.name}`);
+      const pathsToDelete = filesList.map(
+        (file) => `${submissionId}/${file.name}`,
+      );
       await supabaseAdmin.storage.from("safety-photos").remove(pathsToDelete);
     }
 
@@ -362,7 +371,10 @@ class SubmissionService {
       }
     }
     if (updateData.notes !== undefined) {
-      updates.notes = typeof updateData.notes === "string" ? updateData.notes.trim() : updateData.notes;
+      updates.notes =
+        typeof updateData.notes === "string"
+          ? updateData.notes.trim()
+          : updateData.notes;
     }
 
     const { data: updatedSub, error: updateError } = await supabaseAdmin

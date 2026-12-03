@@ -41,13 +41,14 @@ const Dashboard = () => {
       const query = params.toString() ? `?${params.toString()}` : "";
 
       // Run fetches in parallel
-      const [summaryRes, subsRes, missingRes, sitesRes, workersRes] = await Promise.all([
-        api.get("/admin/summary"),
-        api.get(`/admin/submissions${query}`),
-        api.get("/admin/missing-workers"),
-        api.get("/sites"), // get active sites for the dropdown
-        api.get("/admin/workers"), // get all workers
-      ]);
+      const [summaryRes, subsRes, missingRes, sitesRes, workersRes] =
+        await Promise.all([
+          api.get("/admin/summary"),
+          api.get(`/admin/submissions${query}`),
+          api.get("/admin/missing-workers"),
+          api.get("/sites"), // get active sites for the dropdown
+          api.get("/admin/workers"), // get all workers
+        ]);
 
       setSummary(summaryRes.data);
       setSubmissions(subsRes.data.submissions || []);

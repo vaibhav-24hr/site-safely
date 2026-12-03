@@ -39,4 +39,6 @@ docs/
 .agents/
 data*piplint.txt
 *.txt
+interview_qa.md
+COMMANDS.md
 
