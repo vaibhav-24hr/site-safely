@@ -19,6 +19,9 @@ router.get("/workers", adminController.getWorkers);
 // GET /api/admin/submissions - Filterable list of all submissions
 router.get("/submissions", adminController.getSubmissions);
 
+// GET /api/admin/submissions/export - Export filtered submissions as CSV
+router.get("/submissions/export", adminController.exportSubmissions);
+
 // GET /api/admin/submissions/:id - Full submission detail inspection
 router.get("/submissions/:id", adminController.getSubmissionById);
 

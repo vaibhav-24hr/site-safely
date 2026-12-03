@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   CheckCircle,
   AlertCircle,
+  Download,
 } from "lucide-react";
 import api from "../services/api";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
@@ -21,6 +22,7 @@ const Dashboard = () => {
   const [missingWorkers, setMissingWorkers] = useState([]);
   const [allWorkers, setAllWorkers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
   // Filters
@@ -98,6 +100,46 @@ const Dashboard = () => {
 
   const safeCount = filteredSubmissions.filter((s) => s.all_safe).length;
   const hazardsCount = filteredSubmissions.length - safeCount;
+  const exportDisabled =
+    loading || exporting || Boolean(error) || filteredSubmissions.length === 0;
+
+  const handleExportCsv = async () => {
+    if (exportDisabled) return;
+    setExporting(true);
+    try {
+      const params = {};
+      if (siteFilter) params.site_id = siteFilter;
+      if (workerFilter) params.worker_id = workerFilter;
+      if (dateFilter) params.date = dateFilter;
+      if (statusFilter) params.status = statusFilter;
+
+      const response = await api.get("/admin/submissions/export", {
+        params,
+        responseType: "blob",
+      });
+
+      const blob = new Blob([response.data], {
+        type: "text/csv;charset=utf-8",
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `safety-submissions-${today}.csv`;
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      }
+    } catch (err) {
+      console.error("Failed to export CSV:", err);
+      setError("Failed to export CSV.");
+    } finally {
+      setExporting(false);
+    }
+  };
   const chartData = {
     labels: ["Safe", "Hazards"],
     datasets: [
@@ -396,6 +438,16 @@ const Dashboard = () => {
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
             />
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ gap: "0.5rem", whiteSpace: "nowrap" }}
+              onClick={handleExportCsv}
+              disabled={exportDisabled}
+            >
+              <Download size={18} />
+              <span>{exporting ? "Exporting..." : "Export CSV"}</span>
+            </button>
           </div>
         </div>
 

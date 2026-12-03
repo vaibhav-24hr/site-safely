@@ -85,12 +85,17 @@ body {
   font-size: 1rem;
 }
 
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .btn-primary {
   background-color: var(--color-ras-green);
   color: white;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background-color: var(--color-ras-green-hover);
 }
 
