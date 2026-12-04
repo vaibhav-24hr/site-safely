@@ -49,7 +49,7 @@
      npm install
      npm run dev
      ```
-5. Show baseline in browser:
+4. Show baseline in browser:
    - **`http://localhost:5000/api/health`** → shows `{"status":"ok", ...}`
    - **`http://localhost:5173/dashboard`** → show **Recent Submissions** filter row (no **Export CSV** button yet).
 
@@ -338,7 +338,7 @@ Press **`Ctrl + S`** to save `submissionService.js`.
 - 🚫 **DO NOT TYPE (Already in `adminController.js` right now):**
   - **Line `35` (above, closing `}` of `getSubmissions`):** `  }`
   - **Line `37` (below):** `  async getSubmissionById(req, res, next) {`
-- ✅ **Click on empty Line `36`, press `Enter`, and ONLY TYPE THIS:**
+- ✅ **Click on empty Line `36` and ONLY TYPE THIS (leave 1 empty line below it before `getSubmissionById`):**
   ```javascript
     async exportSubmissions(req, res, next) {
       try {
@@ -379,7 +379,7 @@ Press **`Ctrl + S`** to save `adminController.js`.
 - **Line `20` (above):** `router.get("/submissions", adminController.getSubmissions);`
 - **Line `22` (below):** `// GET /api/admin/submissions/:id - Full submission detail inspection`
 
-✅ **Click on empty Line `21` (MUST be ABOVE `/submissions/:id`!), press `Enter`, and ONLY TYPE THIS:**
+✅ **Click on empty Line `21` (MUST stay ABOVE `/submissions/:id`!) and ONLY TYPE THIS (leave 1 empty line below it):**
 ```javascript
 // GET /api/admin/submissions/export - Export filtered submissions as CSV
 router.get("/submissions/export", adminController.exportSubmissions);
@@ -474,7 +474,7 @@ test("escapes commas, quotes, newlines, and spreadsheet formulas safely", () => 
 });
 ```
 
-Press **`Ctrl + S`**, open a second terminal (`+` icon), and run:
+Press **`Ctrl + S`**, open a **3rd terminal (`+` icon)** so `server` and `client` stay running, and run:
 ```powershell
 cd C:\Users\vaibh\Desktop\Project_RAS\server
 npm test
@@ -486,8 +486,8 @@ npm test
 ## Step 5 — Breakpoint, Positive/Negative Browser Checks & Build (~10 min)
 
 1. **Hit 1 Breakpoint in VS Code:**
-   - In `server/controllers/adminController.js`, click to the left of the line number on `const csv = buildSubmissionsCsv(submissions);` → a **red dot** appears.
-   - On `http://localhost:5173/dashboard`, click **Export CSV** → VS Code pauses on that line! Hover over `submissions`, click the red dot again to remove it, and press **`F5`** → CSV downloads!
+   - In `server/controllers/adminController.js`, click to the left of **Line `51`** (`const csv = buildSubmissionsCsv(submissions);`) → a **red dot 🔴** appears.
+   - On `http://localhost:5173/dashboard`, click **Export CSV** → VS Code pauses on **Line `51`**! Hover over `submissions`, click the red dot again to remove it, and press **`F5`** → CSV downloads!
 2. **Cases That SHOULD Work:**
    - Export **unfiltered** (11 rows), by **Worker** (`David Miller` → 4 rows), and by **Status** (`Hazards Only` → 5 rows). Open the `.csv` in **Excel** (and/or VS Code) to show clean columns and intact commas inside `Notes`.
 3. **Cases That SHOULDN'T Work:**
