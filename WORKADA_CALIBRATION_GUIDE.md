@@ -35,18 +35,20 @@
 
 1. Open **`C:\Users\vaibh\Desktop\Project_RAS`** in **VS Code**.
 2. Press **`Ctrl + Shift + F`** (Search across files) and type `ppe_hard_hat &&` → click through `server/services/adminService.js` and `server/services/submissionService.js` to inspect the 4 duplicated safety blocks, then open `client/src/pages/Dashboard.jsx`.
-3. Open a **JavaScript Debug Terminal** in VS Code:
-   - Press ``Ctrl + ` `` to open the bottom Terminal panel.
-   - Click the tiny down-arrow **`∨`** next to **`+`** (top-right of Terminal panel) → click **`JavaScript Debug Terminal`**.
-4. Run these commands inside that terminal:
-   ```powershell
-   cd C:\Users\vaibh\Desktop\Project_RAS\server
-   npm install
-   cd C:\Users\vaibh\Desktop\Project_RAS\client
-   npm install
-   cd C:\Users\vaibh\Desktop\Project_RAS
-   npm run dev
-   ```
+3. Open **two terminals** in VS Code (`Ctrl + `` `) so the debugger attaches directly to `server.js`:
+   - **Terminal 1 — Click `∨` next to `+` → `JavaScript Debug Terminal` (Backend):**
+     ```powershell
+     cd C:\Users\vaibh\Desktop\Project_RAS\server
+     npm install
+     node server.js
+     ```
+     *(You will see **`Debugger attached.`** and `Server listening on port 5000`! Note: after you finish editing backend files in Step 3, press `Ctrl + C` and run `node server.js` once to reload.)*
+   - **Terminal 2 — Click `+` (Frontend):**
+     ```powershell
+     cd C:\Users\vaibh\Desktop\Project_RAS\client
+     npm install
+     npm run dev
+     ```
 5. Show baseline in browser:
    - **`http://localhost:5000/api/health`** → shows `{"status":"ok", ...}`
    - **`http://localhost:5173/dashboard`** → show **Recent Submissions** filter row (no **Export CSV** button yet).
@@ -383,6 +385,8 @@ Press **`Ctrl + S`** to save `adminController.js`.
 router.get("/submissions/export", adminController.exportSubmissions);
 ```
 Press **`Ctrl + S`** to save `adminRoutes.js`.
+
+> **🔄 Restart Backend Once:** Click your **`JavaScript Debug Terminal`**, press **`Ctrl + C`**, and run **`node server.js`** again so your new Step 3 backend code loads with **`Debugger attached.`**!
 
 ---
 
