@@ -1,6 +1,25 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { escapeCsvCell, buildSubmissionsCsv } = require("../utils/csvHelper");
+const {
+  isSubmissionSafe,
+  escapeCsvCell,
+  buildSubmissionsCsv,
+} = require("../utils/csvHelper");
+
+test("isSubmissionSafe returns true only when all 8 checklist items are true", () => {
+  const fullSafe = {
+    ppe_hard_hat: true,
+    ppe_vest: true,
+    ppe_boots: true,
+    ppe_eye_protection: true,
+    fall_protection: true,
+    ladders_scaffolding: true,
+    tools_cords: true,
+    hazards_identified: true,
+  };
+  assert.equal(isSubmissionSafe(fullSafe), true);
+  assert.equal(isSubmissionSafe({ ...fullSafe, ppe_vest: false }), false);
+});
 
 test("exports UTF-8 BOM and header row when submissions list is empty", () => {
   const csv = buildSubmissionsCsv([]);

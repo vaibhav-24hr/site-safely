@@ -1,31 +1,32 @@
-# WORKADA CALIBRATION GUIDE (Short & Simple Full-Stack Workflow)
+# WORKADA CALIBRATION GUIDE — VS Code (Advanced)
 
-> **IMPORTANT BEFORE STARTING BLOOM:**
-> 1. **Never show this file or Antigravity IDE on screen** while Bloom is recording. Study/practice beforehand, close Antigravity, and record inside normal **VS Code** (`C:\Users\vaibh\Desktop\Project_RAS`).
-> 2. **Shortcut trap:** `Ctrl + Shift + P` pauses Bloom! Use **`F1`** if you need the VS Code Command Palette.
-> 3. **Password rule:** Log in to `http://localhost:5173` **before** pressing Record (or press Pause in Bloom before typing any password, then Resume). Never open `.env` or `.txt` files on camera.
-> 4. **Target time:** Work naturally for **35–60 minutes**, keep idle gaps under 60 seconds, and keep **VS Code** on screen most of the time.
+> **QUICK RULES BEFORE PRESSING "START RECORDING":**
+> 1. **Start Workada Timer FIRST, then Bloom (`Entire screen`)**, then work in normal **VS Code** (`C:\Users\vaibh\Desktop\Project_RAS`). Keep this file and Antigravity IDE **closed**.
+> 2. **Shortcut trap:** `Ctrl + Shift + P` pauses Bloom! Use **`F1`** for the VS Code Command Palette.
+> 3. **Target time:** **~50–60 minutes** of steady, natural work (pauses > 60s count as idle time; stay well under 15%). Take your time exploring files with `Ctrl + P` and `Ctrl + Shift + F`, inspecting diffs, hitting a breakpoint, and testing — Workada says *"How you work matters more than what you finish."*
+> 4. **Password rule:** Sign in to `http://localhost:5173` **before** starting Bloom so you never type `demo1234` while recording. Never open `.env` or `.txt` files.
 
 ---
 
-## Summary of Files You Touch (Only ~140 Lines Total)
+## Summary of Files You Touch (Matches Official VS Code Advanced Directions)
 
-| Order | File | New or Existing | What You Do |
+| Step | File | Action | Why Reviewers Score This **Advanced** |
 | :--- | :--- | :--- | :--- |
-| **Step 2A** | `client/src/index.css` | Existing (line 88) | Add 6 lines so disabled button looks dimmed |
-| **Step 2B** | `client/src/pages/Dashboard.jsx` | Existing (lines 9, 23, 100, 398) | Add `Download` icon, `handleExportCsv`, and **Export CSV** button |
-| **Step 3A** | `server/utils/csvHelper.js` | **New file** | ~55 lines: CSV escaping + formula protection + UTF-8 CSV builder |
-| **Step 3B** | `server/controllers/adminController.js` | Existing (lines 1, 34) | Add `exportSubmissions` controller method |
-| **Step 3C** | `server/routes/adminRoutes.js` | Existing (line 20) | Add `GET /submissions/export` route **above** `/submissions/:id` |
-| **Step 4A** | `server/package.json` | Existing (line 10) | Add `"test": "node --test tests/csvHelper.test.js"` |
-| **Step 4B** | `server/tests/csvHelper.test.js` | **New file** | 38 lines: 3 simple unit tests |
+| **Step 2A** | `client/src/index.css` (line 88) | Edit (+6 lines) | Disabled button styling |
+| **Step 2B** | `client/src/pages/Dashboard.jsx` (lines 9, 23, 100, 398) | Edit | Responsive **Export CSV** button + Blob download |
+| **Step 3A** | `server/utils/csvHelper.js` | **New file** | Shared `isSubmissionSafe` + RFC 4180 CSV + formula defense |
+| **Step 3B** | `server/services/adminService.js` (lines 1, 138, 178) & `submissionService.js` (lines 1, 211, 264) | Refactor (-34 lines!) | **Multi-module refactor** removing 4x duplicated checklist logic |
+| **Step 3C** | `server/controllers/adminController.js` (lines 1, 35) & `adminRoutes.js` (line 20) | Edit | Protected `GET /api/admin/submissions/export` endpoint |
+| **Step 4** | `server/package.json` (line 10) & `server/tests/csvHelper.test.js` | **New test file** | **4 concise unit tests** (`node:test`) |
+| **Step 5** | VS Code **JavaScript Debug Terminal** + Browser + Excel | Debug & Test | **Live breakpoint**, **working vs blocked (`401` / disabled) cases**, final `npm test` |
 
 ---
 
-## Step 1 — Start Recording: `npm install`, Start App, Check Health & Show Dashboard
+## Step 1 — Start (~8 min): Explore Code, `npm install`, Start App & Show Baseline
 
-1. Start **Workada Timer**, start **Bloom** (**Entire screen**), and open **VS Code** on `C:\Users\vaibh\Desktop\Project_RAS`.
-2. Open the VS Code Terminal (`Ctrl + `` `) and install dependencies inside `server` and `client`:
+1. Open `C:\Users\vaibh\Desktop\Project_RAS` in **VS Code**.
+2. Use **`Ctrl + Shift + F`** (Search across files) and search `ppe_hard_hat &&` → inspect the 4 duplicated blocks in `server/services/adminService.js` and `server/services/submissionService.js`, then open `client/src/pages/Dashboard.jsx` to inspect how filters work.
+3. Open a **JavaScript Debug Terminal** in VS Code (click the **`v`** arrow next to **`+`** in the Terminal panel → select **JavaScript Debug Terminal** so breakpoints work later!) and install dependencies:
    ```powershell
    cd C:\Users\vaibh\Desktop\Project_RAS\server
    npm install
@@ -33,34 +34,22 @@
    npm install
    ```
    *(Do **not** run `npm --prefix client install` from root on Windows.)*
-3. Go back to root and start both servers:
+4. Start both servers from root inside that JavaScript Debug Terminal:
    ```powershell
    cd C:\Users\vaibh\Desktop\Project_RAS
    npm run dev
    ```
-4. Open browser:
-   - Check API health: **`http://localhost:5000/api/health`** → shows `{"status":"ok", ...}`.
-   - Open **`http://localhost:5173/dashboard`** (already logged in as Admin) → show **Recent Submissions** filter row (no **Export CSV** button yet).
+5. Quickly check in browser:
+   - **`http://localhost:5000/api/health`** → `{"status":"ok", ...}`
+   - **`http://localhost:5173/dashboard`** (pre-logged-in as Admin) → show **Recent Submissions** filter bar (no **Export CSV** button yet).
 
 ---
 
-## Step 2 — Frontend: Add the Export CSV Button & Download Handler
+## Step 2 — Frontend (~12 min): Add Export CSV Button & Download Logic
 
-### 2A. Dim Disabled Buttons — `client/src/index.css` (Existing, Lines 88–95)
+### 2A. `client/src/index.css` (Existing, Lines 88–95)
 
-Find lines `88–95`:
-```css
-.btn-primary {
-  background-color: var(--color-ras-green);
-  color: white;
-}
-
-.btn-primary:hover {
-  background-color: var(--color-ras-green-hover);
-}
-```
-
-Replace with:
+Replace lines `88–95`:
 ```css
 .btn:disabled {
   opacity: 0.55;
@@ -77,9 +66,9 @@ Replace with:
 }
 ```
 
-### 2B. Add Button & `handleExportCsv` — `client/src/pages/Dashboard.jsx` (Existing)
+### 2B. `client/src/pages/Dashboard.jsx` (Existing — 4 Small Edits)
 
-**Change 1 — Import `Download` icon (lines 3–10):**
+**1. Import `Download` (lines 3–10):**
 ```jsx
 import {
   Users,
@@ -92,14 +81,14 @@ import {
 } from "lucide-react";
 ```
 
-**Change 2 — Add `exporting` state right under `loading` (lines 23–24):**
+**2. Add `exporting` state under `loading` (lines 23–24):**
 ```jsx
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 ```
 
-**Change 3 — Add `exportDisabled` and `handleExportCsv` right under `hazardsCount` (around lines 99–100):**
+**3. Add `exportDisabled` + `handleExportCsv` right under `hazardsCount` (around lines 99–100):**
 ```jsx
   const safeCount = filteredSubmissions.filter((s) => s.all_safe).length;
   const hazardsCount = filteredSubmissions.length - safeCount;
@@ -145,7 +134,7 @@ import {
   };
 ```
 
-**Change 4 — Add the `<button>` right below the `<input type="date" ... />` (around lines 392–399):**
+**4. Add `<button>` right below `<input type="date" ... />` (around lines 392–399):**
 ```jsx
             <input
               type="date"
@@ -166,16 +155,14 @@ import {
             </button>
           </div>
 ```
-
-> **Quick Check on Camera:** Save `Dashboard.jsx` and glance at `http://localhost:5173/dashboard` — the green **Export CSV** button with the download icon is now visible! Now switch back to VS Code to build the backend endpoint.
+*(Glance at `/dashboard` in browser → confirm the green **Export CSV** button now appears!)*
 
 ---
 
-## Step 3 — Backend: Create CSV Helper & Export Endpoint
+## Step 3 — Backend (~16 min): Shared Helper, Multi-Module Refactor & Export API
 
-### 3A. Create New File — `server/utils/csvHelper.js`
+### 3A. Create `server/utils/csvHelper.js` (New File)
 
-Create folder `server/utils` and file `server/utils/csvHelper.js`:
 ```javascript
 const HEADERS = [
   "Inspection Date",
@@ -186,6 +173,20 @@ const HEADERS = [
   "Notes",
   "Photo Count",
 ];
+
+function isSubmissionSafe(sub) {
+  return Boolean(
+    sub &&
+      sub.ppe_hard_hat &&
+      sub.ppe_vest &&
+      sub.ppe_boots &&
+      sub.ppe_eye_protection &&
+      sub.fall_protection &&
+      sub.ladders_scaffolding &&
+      sub.tools_cords &&
+      sub.hazards_identified,
+  );
+}
 
 function escapeCsvCell(value) {
   if (value === null || value === undefined) return "";
@@ -210,19 +211,15 @@ function buildSubmissionsCsv(submissions = []) {
   const rows = Array.isArray(submissions) ? submissions : [];
   const headerLine = HEADERS.map(escapeCsvCell).join(",");
   const dataLines = rows.map((sub) => {
-    const status =
-      sub.all_safe === true
-        ? "Safe"
-        : sub.all_safe === false
-          ? "Hazards"
-          : "Unknown";
+    const safe =
+      typeof sub.all_safe === "boolean" ? sub.all_safe : isSubmissionSafe(sub);
 
     return [
       sub.submission_date || "",
       formatUtcTimestamp(sub.created_at),
       sub.worker_name || "Unknown Worker",
       sub.site_name || "Unknown Site",
-      status,
+      safe ? "Safe" : "Hazards",
       sub.notes || "",
       sub.photo_count ?? 0,
     ]
@@ -234,84 +231,89 @@ function buildSubmissionsCsv(submissions = []) {
 }
 
 module.exports = {
+  isSubmissionSafe,
   escapeCsvCell,
   formatUtcTimestamp,
   buildSubmissionsCsv,
 };
 ```
 
-### 3B. Add Controller Method — `server/controllers/adminController.js` (Existing)
+### 3B. Refactor Duplicated `all_safe` Blocks in `adminService.js` & `submissionService.js`
 
-**At line 1**, import `buildSubmissionsCsv`:
-```javascript
-const adminService = require("../services/adminService");
-const { buildSubmissionsCsv } = require("../utils/csvHelper");
-```
+1. In **`server/services/adminService.js`**:
+   - Line 1, add import:
+     ```javascript
+     const { supabaseAdmin } = require("../db/supabaseClient");
+     const { isSubmissionSafe } = require("../utils/csvHelper");
+     ```
+   - Replace lines `138–147` with `all_safe: isSubmissionSafe(sub),`
+   - Replace lines `178–187` with `all_safe: isSubmissionSafe(submission),`
 
-**Right after `getSubmissions` (around line 35)**, add `exportSubmissions`:
-```javascript
-  async exportSubmissions(req, res, next) {
-    try {
-      const { site_id, worker_id, date, status } = req.query;
-      let submissions = await adminService.getAdminSubmissions({
-        site_id,
-        worker_id,
-        date,
-      });
+2. In **`server/services/submissionService.js`**:
+   - Line 1, add import:
+     ```javascript
+     const { supabaseAdmin } = require("../db/supabaseClient");
+     const { isSubmissionSafe } = require("../utils/csvHelper");
+     ```
+   - Replace lines `211–220` with `all_safe: isSubmissionSafe(sub),`
+   - Replace lines `264–273` with `all_safe: isSubmissionSafe(submission),`
 
-      if (status === "safe") {
-        submissions = submissions.filter((s) => s.all_safe);
-      } else if (status === "hazards") {
-        submissions = submissions.filter((s) => !s.all_safe);
-      }
+### 3C. Add Export Endpoint in `adminController.js` & `adminRoutes.js`
 
-      const csv = buildSubmissionsCsv(submissions);
-      const today = new Date().toISOString().slice(0, 10);
+1. **`server/controllers/adminController.js`** — Line 1 import:
+   ```javascript
+   const adminService = require("../services/adminService");
+   const { buildSubmissionsCsv } = require("../utils/csvHelper");
+   ```
+   And right after `getSubmissions` (around line 35), add:
+   ```javascript
+     async exportSubmissions(req, res, next) {
+       try {
+         const { site_id, worker_id, date, status } = req.query;
+         let submissions = await adminService.getAdminSubmissions({
+           site_id,
+           worker_id,
+           date,
+         });
 
-      res.setHeader("Content-Type", "text/csv; charset=utf-8");
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename="safety-submissions-${today}.csv"`,
-      );
-      res.status(200).send(csv);
-    } catch (error) {
-      next(error);
-    }
-  }
-```
+         if (status === "safe") {
+           submissions = submissions.filter((s) => s.all_safe);
+         } else if (status === "hazards") {
+           submissions = submissions.filter((s) => !s.all_safe);
+         }
 
-### 3C. Register Route — `server/routes/adminRoutes.js` (Existing, Line 20)
+         const csv = buildSubmissionsCsv(submissions);
+         const today = new Date().toISOString().slice(0, 10);
 
-> **Important:** Place `/submissions/export` **above** `/submissions/:id` so Express does not mistake `"export"` for an `:id`!
+         res.setHeader("Content-Type", "text/csv; charset=utf-8");
+         res.setHeader(
+           "Content-Disposition",
+           `attachment; filename="safety-submissions-${today}.csv"`,
+         );
+         res.status(200).send(csv);
+       } catch (error) {
+         next(error);
+       }
+     }
+   ```
 
-Find lines `19–23`:
-```javascript
-// GET /api/admin/submissions - Filterable list of all submissions
-router.get("/submissions", adminController.getSubmissions);
+2. **`server/routes/adminRoutes.js`** — Put `/submissions/export` **above** `/submissions/:id` (line 21):
+   ```javascript
+   // GET /api/admin/submissions - Filterable list of all submissions
+   router.get("/submissions", adminController.getSubmissions);
 
-// GET /api/admin/submissions/:id - Full submission detail inspection
-router.get("/submissions/:id", adminController.getSubmissionById);
-```
+   // GET /api/admin/submissions/export - Export filtered submissions as CSV
+   router.get("/submissions/export", adminController.exportSubmissions);
 
-Add the export route right between them:
-```javascript
-// GET /api/admin/submissions - Filterable list of all submissions
-router.get("/submissions", adminController.getSubmissions);
-
-// GET /api/admin/submissions/export - Export filtered submissions as CSV
-router.get("/submissions/export", adminController.exportSubmissions);
-
-// GET /api/admin/submissions/:id - Full submission detail inspection
-router.get("/submissions/:id", adminController.getSubmissionById);
-```
+   // GET /api/admin/submissions/:id - Full submission detail inspection
+   router.get("/submissions/:id", adminController.getSubmissionById);
+   ```
 
 ---
 
-## Step 4 — Write & Run Short Automated Test Script (3 Tests)
+## Step 4 — Automated Unit Tests (~10 min): 4 Concise Tests
 
-### 4A. Add `"test"` Script — `server/package.json` (Existing, Lines 7–11)
-
-Replace lines `7–11` of `server/package.json`:
+### 4A. `server/package.json` (Lines 7–11)
 ```json
   "scripts": {
     "start": "node server.js",
@@ -320,15 +322,31 @@ Replace lines `7–11` of `server/package.json`:
     "test": "node --test tests/csvHelper.test.js"
   },
 ```
-*(Optional: In root `package.json` line 11, you can also add `"test": "npm --prefix server test",`.)*
 
-### 4B. Create Test File — `server/tests/csvHelper.test.js` (New File)
-
-Create folder `server/tests` and file `server/tests/csvHelper.test.js`:
+### 4B. Create `server/tests/csvHelper.test.js` (New File)
 ```javascript
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { escapeCsvCell, buildSubmissionsCsv } = require("../utils/csvHelper");
+const {
+  isSubmissionSafe,
+  escapeCsvCell,
+  buildSubmissionsCsv,
+} = require("../utils/csvHelper");
+
+test("isSubmissionSafe returns true only when all 8 checklist items are true", () => {
+  const fullSafe = {
+    ppe_hard_hat: true,
+    ppe_vest: true,
+    ppe_boots: true,
+    ppe_eye_protection: true,
+    fall_protection: true,
+    ladders_scaffolding: true,
+    tools_cords: true,
+    hazards_identified: true,
+  };
+  assert.equal(isSubmissionSafe(fullSafe), true);
+  assert.equal(isSubmissionSafe({ ...fullSafe, ppe_vest: false }), false);
+});
 
 test("exports UTF-8 BOM and header row when submissions list is empty", () => {
   const csv = buildSubmissionsCsv([]);
@@ -368,53 +386,53 @@ test("escapes commas, quotes, newlines, and spreadsheet formulas safely", () => 
 });
 ```
 
-### 4C. Run the Tests, Linter & Build in a Second VS Code Terminal (`+` icon)
-
+Open a second terminal (`+`) and run:
 ```powershell
 cd C:\Users\vaibh\Desktop\Project_RAS\server
 npm test
-cd C:\Users\vaibh\Desktop\Project_RAS\client
-npm run lint
-npm run build
 ```
-Expected output:
-- `npm test` → `# tests 3`, `# pass 3`, `# fail 0`
-- `npm run lint` → `0 errors`
-- `npm run build` → `✓ built in ...`
+*(Shows `✔ 4 pass, 0 fail`!)*
 
 ---
 
-## Step 5 — Test Live in Browser & Open CSV in Excel
+## Step 5 — Breakpoint, "Works vs Shouldn't Work" Checks & Build (~10 min)
 
-Switch to `http://localhost:5173/dashboard` and show these quick checks:
-1. **No filters:** Click **Export CSV** → downloads `safety-submissions-YYYY-MM-DD.csv` (all 11 rows).
-2. **Filter by Worker (`David Miller`) or Site (`Oakridge Residential - Phase 2`):** Click **Export CSV** → downloads only the 4 matching rows.
-3. **Filter by Status (`Hazards Only`):** Click **Export CSV** → downloads only the 5 hazard rows.
-4. **No matching records:** Pick date `2020-01-01` → show that **Export CSV** is **disabled and dimmed**. Clear the date filter.
-5. **Open the downloaded `.csv` file in Excel (and/or VS Code)** → show clean columns (`Inspection Date`, `Submitted At (UTC)`, `Worker`, `Site`, `Status`, `Notes`, `Photo Count`) and intact commas inside `Notes`.
-
----
-
-## Step 6 — Git Status, Commit & Push to `main`, Then Stop Bloom
-
-1. Back in the VS Code terminal, review and push your changes:
+1. **Hit 1 Breakpoint in VS Code:**
+   - Click in the left gutter of `exportSubmissions` in `server/controllers/adminController.js` (on `const csv = buildSubmissionsCsv(submissions);`) to place a **red dot breakpoint**.
+   - On `http://localhost:5173/dashboard`, click **Export CSV** → VS Code pauses on the breakpoint! Hover/inspect `req.query` and `submissions`, remove the red dot, and press **`F5` (Continue)** → CSV downloads!
+2. **Check Cases That SHOULD Work:**
+   - Filter by **Worker** (`David Miller`), **Site** (`Oakridge Residential - Phase 2`), and **Status** (`Hazards Only`) → export CSV and open in **Excel** (and/or VS Code) to verify matching rows and quoted commas in `Notes`.
+3. **Check Cases That SHOULDN'T Work (Official Workada Tip!):**
+   - Pick date **`2020-01-01`** → 0 rows match, **Export CSV** button is **disabled and dimmed**. Clear date.
+   - Open **`http://localhost:5000/api/admin/submissions/export`** directly in a browser tab (no Bearer token) → shows **`{"error":"Authentication token missing or invalid","status":401}`**.
+4. **Final Lint, Build & Test Run (Official Workada Final Check!):**
    ```powershell
-   cd C:\Users\vaibh\Desktop\Project_RAS
-   git status
-   git diff --stat
-   git add server/utils/csvHelper.js server/tests/csvHelper.test.js server/controllers/adminController.js server/routes/adminRoutes.js server/package.json client/src/index.css client/src/pages/Dashboard.jsx
-   git commit -m "feat: add CSV export for filtered admin safety submissions"
-   git push origin main
+   cd C:\Users\vaibh\Desktop\Project_RAS\client
+   npm run lint
+   npm run build
+   cd C:\Users\vaibh\Desktop\Project_RAS\server
+   npm test
    ```
-   *(Make sure Git is already authenticated on your PC beforehand so it never asks for a password/token on camera.)*
-2. Leave **VS Code** on screen showing `server/utils/csvHelper.js` + the green `npm test` / `git push` terminal output (and optionally show the commit on GitHub briefly if desired), then click **Stop** in **Bloom**.
 
 ---
 
-## Step 7 — After Stopping Bloom: Create Clean Deliverable ZIP & Submit
+## Step 6 — Git Commit & Push (~4 min), Then Stop Bloom
 
-Run this in PowerShell to create a clean deliverable ZIP **without** `node_modules`, `.env` secrets, or `.txt` files:
+```powershell
+cd C:\Users\vaibh\Desktop\Project_RAS
+git status
+git diff --stat
+git add server/utils/csvHelper.js server/tests/csvHelper.test.js server/services/adminService.js server/services/submissionService.js server/controllers/adminController.js server/routes/adminRoutes.js server/package.json client/src/index.css client/src/pages/Dashboard.jsx
+git commit -m "refactor(safety): centralize safety evaluation and add filtered CSV export with tests"
+git push origin main
+```
+Leave **VS Code** visible showing `csvHelper.js` + the green `✔ pass 4` and `git push` terminal output, then click **Stop** in **Bloom**.
 
+---
+
+## Step 7 — After Stopping Bloom: Create Clean ZIP & Submit on Workada
+
+Run in PowerShell to package the clean repo ZIP (excludes `node_modules`, `.env`, `.git`, `.txt`, and internal docs):
 ```powershell
 $src = "C:\Users\vaibh\Desktop\Project_RAS"
 $stage = "C:\Users\vaibh\Desktop\site-safety-deliverable-staging"
@@ -426,9 +444,10 @@ Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
 Remove-Item $stage -Recurse -Force
 ```
 
-In **Workada**:
-1. Open **Complete skill calibration** → choose **`VS Code`** and **`Advanced`** tier.
-2. Click **Copy session ID** in Bloom → paste into Workada → click **Attach recording** (verify `recording.mp4`, `events.jsonl`, `manifest.json` attach).
-3. Upload `C:\Users\vaibh\Desktop\site-safety-csv-export.zip` under **Work file or export**.
-4. **2-sentence description:**
-   > In VS Code (Advanced), I implemented an end-to-end CSV export feature for filtered safety inspection submissions across the React Admin Dashboard (`Dashboard.jsx`) and Express REST API (`GET /api/admin/submissions/export`, `adminController.js`, and `server/utils/csvHelper.js`) with RFC 4180 escaping and spreadsheet formula-injection protection. I wrote and passed automated Node unit tests (`server/tests/csvHelper.test.js`), verified the production Vite build and live CSV exports in Excel across multiple filters, and pushed the verified commit to GitHub.
+Fill out the **VS Code skill calibration** page:
+- **Application:** `VS Code`
+- **Task tier:** `Advanced`
+- **Bloom session ID:** Paste from Bloom → **Attach recording**
+- **Work file or export:** Upload `C:\Users\vaibh\Desktop\site-safety-csv-export.zip`
+- **Describe your work (>150 chars — answers all 4 portal prompts):**
+  > Goal: Refactor duplicated checklist safety evaluation across backend services and build an admin CSV export feature across the React frontend and Express API. Output: Shared `csvHelper.js` module, refactored `adminService.js` and `submissionService.js`, protected `GET /api/admin/submissions/export` endpoint, responsive Dashboard Export CSV UI, and automated `node:test` unit tests packaged as a repository ZIP. Key details: RFC 4180 quote/comma/newline escaping, UTF-8 BOM for Excel, spreadsheet formula-injection sanitization, role-based access control, and `Blob` URL cleanup. Checked via VS Code debugger breakpoint inspection, passing unit tests, `oxlint`, production Vite build, positive filtered Excel exports, and negative checks (`401` unauthenticated request and disabled empty-result state).

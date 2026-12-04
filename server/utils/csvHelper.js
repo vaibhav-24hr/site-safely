@@ -8,6 +8,20 @@ const HEADERS = [
   "Photo Count",
 ];
 
+function isSubmissionSafe(sub) {
+  return Boolean(
+    sub &&
+      sub.ppe_hard_hat &&
+      sub.ppe_vest &&
+      sub.ppe_boots &&
+      sub.ppe_eye_protection &&
+      sub.fall_protection &&
+      sub.ladders_scaffolding &&
+      sub.tools_cords &&
+      sub.hazards_identified,
+  );
+}
+
 function escapeCsvCell(value) {
   if (value === null || value === undefined) return "";
   let text = String(value);
@@ -31,19 +45,15 @@ function buildSubmissionsCsv(submissions = []) {
   const rows = Array.isArray(submissions) ? submissions : [];
   const headerLine = HEADERS.map(escapeCsvCell).join(",");
   const dataLines = rows.map((sub) => {
-    const status =
-      sub.all_safe === true
-        ? "Safe"
-        : sub.all_safe === false
-          ? "Hazards"
-          : "Unknown";
+    const safe =
+      typeof sub.all_safe === "boolean" ? sub.all_safe : isSubmissionSafe(sub);
 
     return [
       sub.submission_date || "",
       formatUtcTimestamp(sub.created_at),
       sub.worker_name || "Unknown Worker",
       sub.site_name || "Unknown Site",
-      status,
+      safe ? "Safe" : "Hazards",
       sub.notes || "",
       sub.photo_count ?? 0,
     ]
@@ -55,6 +65,7 @@ function buildSubmissionsCsv(submissions = []) {
 }
 
 module.exports = {
+  isSubmissionSafe,
   escapeCsvCell,
   formatUtcTimestamp,
   buildSubmissionsCsv,
