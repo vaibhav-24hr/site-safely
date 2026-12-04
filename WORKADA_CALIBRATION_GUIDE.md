@@ -14,6 +14,23 @@
 
 ---
 
+## Exact Line Count Summary (~227 Lines Total in VS Code, 0 Lines on GitHub)
+
+| Order | File Path | Action | Exact Lines You Type |
+| :--- | :--- | :--- | :--- |
+| **2A** | `client/src/index.css` | Edit existing (Lines `88–95`) | **13 lines** (replaces 8 lines) |
+| **2B** | `client/src/pages/Dashboard.jsx` | Edit existing (4 spots) | **52 lines** (`1` + `1` + `40` + `10`) |
+| **3A** | **`server/utils/csvHelper.js`** | **🆕 CREATE NEW FOLDER `utils` + NEW `.js` FILE** | **72 lines** |
+| **3B** | `server/services/adminService.js` | Edit existing (delete duplicates) | **3 lines** (replaces 20 lines) |
+| **3C** | `server/services/submissionService.js` | Edit existing (delete duplicates) | **3 lines** (replaces 20 lines) |
+| **3D** | `server/controllers/adminController.js` | Edit existing (2 spots) | **29 lines** |
+| **3E** | `server/routes/adminRoutes.js` | Edit existing (Line `21`) | **2 lines** |
+| **4A** | `server/package.json` | Edit existing (Line `10`) | **1 line** (+ comma) |
+| **4B** | **`server/tests/csvHelper.test.js`** | **🆕 CREATE NEW FOLDER `tests` + NEW `.js` FILE** | **59 lines** |
+| **Git** | VS Code Terminal → GitHub | `git add`, `git commit`, `git push origin main` | **4 terminal commands** (0 code typed on GitHub) |
+
+---
+
 ## Step 1 — Start (~8 min): Explore Code, Open Debug Terminal, `npm install` & Run App
 
 1. Open **`C:\Users\vaibh\Desktop\Project_RAS`** in **VS Code**.
@@ -170,9 +187,12 @@ Press **`Ctrl + S`** to save `Dashboard.jsx`, then glance at `http://localhost:5
 
 ## Step 3 — Backend (~16 min): Shared Helper, Multi-Module Refactor & Export API
 
-### File 3A — Create **New File** `server/utils/csvHelper.js`
+### 🆕 File 3A — CREATE NEW FOLDER & NEW FILE: `server/utils/csvHelper.js` (72 Lines)
 
-Create folder `server/utils`, create new file `server/utils/csvHelper.js`, and **TYPE ALL OF THIS:**
+> **⚠️ Note:** Use **`.js`** (JavaScript), **NOT** `.tsx`!
+> 1. In VS Code's left **Explorer** sidebar, **right-click** the **`server`** folder → click **New Folder...** → type **`utils`** → press `Enter`.
+> 2. **Right-click** the new **`utils`** folder → click **New File...** → type **`csvHelper.js`** → press `Enter`.
+> 3. **TYPE ALL 72 LINES BELOW into `server/utils/csvHelper.js`:**
 ```javascript
 const HEADERS = [
   "Inspection Date",
@@ -382,9 +402,12 @@ Press **`Ctrl + S`** to save `server/package.json`.
 
 ---
 
-### File 4B — Create **New File** `server/tests/csvHelper.test.js`
+### 🆕 File 4B — CREATE NEW FOLDER & NEW FILE: `server/tests/csvHelper.test.js` (59 Lines)
 
-Create folder `server/tests`, create new file `server/tests/csvHelper.test.js`, and **TYPE ALL OF THIS:**
+> **⚠️ Note:** Use **`.js`** (JavaScript), **NOT** `.tsx`!
+> 1. In VS Code's left **Explorer** sidebar, **right-click** the **`server`** folder → click **New Folder...** → type **`tests`** → press `Enter`.
+> 2. **Right-click** the new **`tests`** folder → click **New File...** → type **`csvHelper.test.js`** → press `Enter`.
+> 3. **TYPE ALL 59 LINES BELOW into `server/tests/csvHelper.test.js`:**
 ```javascript
 const test = require("node:test");
 const assert = require("node:assert/strict");
