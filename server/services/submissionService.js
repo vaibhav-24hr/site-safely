@@ -1,4 +1,5 @@
 const { supabaseAdmin } = require("../db/supabaseClient");
+const { isSubmissionSafe } = require("../utils/csvHelper");
 
 /**
  * Submission Service
@@ -208,16 +209,7 @@ class SubmissionService {
       ...sub,
       site_name: sub.site?.name || "Unknown Site",
       photo_count: sub.photos ? sub.photos.length : 0,
-      all_safe: Boolean(
-        sub.ppe_hard_hat &&
-        sub.ppe_vest &&
-        sub.ppe_boots &&
-        sub.ppe_eye_protection &&
-        sub.fall_protection &&
-        sub.ladders_scaffolding &&
-        sub.tools_cords &&
-        sub.hazards_identified,
-      ),
+      all_safe: isSubmissionSafe(sub),
     }));
   }
 
@@ -261,16 +253,7 @@ class SubmissionService {
 
     return {
       ...submission,
-      all_safe: Boolean(
-        submission.ppe_hard_hat &&
-        submission.ppe_vest &&
-        submission.ppe_boots &&
-        submission.ppe_eye_protection &&
-        submission.fall_protection &&
-        submission.ladders_scaffolding &&
-        submission.tools_cords &&
-        submission.hazards_identified,
-      ),
+      all_safe: isSubmissionSafe(submission),
       photos: photos || [],
     };
   }

@@ -90,6 +90,15 @@ body {
   color: white;
 }
 
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-ras-green-hover);
+}
+
 .btn-primary:hover {
   background-color: var(--color-ras-green-hover);
 }

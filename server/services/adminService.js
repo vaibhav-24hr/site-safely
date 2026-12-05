@@ -1,5 +1,5 @@
 const { supabaseAdmin } = require("../db/supabaseClient");
-
+const { isSubmissionSafe } = require("../utils/csvHelper");
 /**
  * Admin Service
  * Business logic for admin dashboard, analytics, multi-factor filtering,
@@ -15,7 +15,7 @@ class AdminService {
       .select("id, full_name, email")
       .eq("role", "framer")
       .order("full_name", { ascending: true });
-      
+
     if (error) throw error;
     return data;
   }
@@ -135,16 +135,7 @@ class AdminService {
       ladders_scaffolding: sub.ladders_scaffolding,
       tools_cords: sub.tools_cords,
       hazards_identified: sub.hazards_identified,
-      all_safe: Boolean(
-        sub.ppe_hard_hat &&
-        sub.ppe_vest &&
-        sub.ppe_boots &&
-        sub.ppe_eye_protection &&
-        sub.fall_protection &&
-        sub.ladders_scaffolding &&
-        sub.tools_cords &&
-        sub.hazards_identified,
-      ),
+      all_safe: isSubmissionSafe(sub),
       notes: sub.notes,
       photo_count: sub.photos ? sub.photos.length : 0,
     }));
@@ -175,16 +166,7 @@ class AdminService {
 
     return {
       ...submission,
-      all_safe: Boolean(
-        submission.ppe_hard_hat &&
-        submission.ppe_vest &&
-        submission.ppe_boots &&
-        submission.ppe_eye_protection &&
-        submission.fall_protection &&
-        submission.ladders_scaffolding &&
-        submission.tools_cords &&
-        submission.hazards_identified,
-      ),
+      all_safe: isSubmissionSafe(submission),
     };
   }
 
