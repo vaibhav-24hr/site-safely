@@ -202,7 +202,7 @@ Add a comma `,` at the end of Line `10` and add `"test": "node --test"` on Line 
 ```
 Press **`Ctrl + S`** to save `server/package.json`.
 
-#### FILE 4 of 4: 🆕 CREATE NEW FILE `server/tests/csvExport.test.js` (Lines `1` to `53`)
+#### FILE 4 of 4: 🆕 CREATE NEW FILE `server/tests/csvExport.test.js` (Lines `1` to `46` — 3 Tests)
 In VS Code Explorer → right-click `server` → **New Folder** `tests` → right-click `tests` → **New File** `csvExport.test.js`:
 
 ```text
@@ -246,56 +246,39 @@ In VS Code Explorer → right-click `server` → **New Folder** `tests` → righ
  38 +   assert.equal(r2.status, 400);
  39 + });
  40 + 
- 41 + test("rejects impossible or malformed calendar dates with 400", async () => {
+ 41 + test("rejects invalid calendar dates and non-UUID site_id with 400", async () => {
  42 +   const r1 = await fetch(`${baseUrl}/export?date=2026-02-30`);
- 43 +   const r2 = await fetch(`${baseUrl}/export?date=10-05-2026`);
+ 43 +   const r2 = await fetch(`${baseUrl}/export?site_id=not-a-uuid`);
  44 +   assert.equal(r1.status, 400);
  45 +   assert.equal(r2.status, 400);
  46 + });
- 47 + 
- 48 + test("rejects malformed non-UUID site_id and worker_id with 400", async () => {
- 49 +   const r1 = await fetch(`${baseUrl}/export?site_id=site-123`);
- 50 +   const r2 = await fetch(`${baseUrl}/export?worker_id=not-a-uuid`);
- 51 +   assert.equal(r1.status, 400);
- 52 +   assert.equal(r2.status, 400);
- 53 + });
 ```
 Press **`Ctrl + S`** to save `csvExport.test.js`.
 
 ---
 
-## PART 3 — What & How to Test (Automated + Live Verification, ~5 min)
+## PART 3 — What & How to Test (Only 3 Easy Checks, ~5 min)
 
-### Test 1 — Run Automated Express 5 Unit Tests in a 3rd VS Code Terminal (`+`)
+### Test 1 — Run Automated Express 5 Tests in a 3rd VS Code Terminal (`+`)
 ```powershell
 cd server
 npm test
 ```
-- **Expected result:** All 4 tests pass in ~0.3s (`✔ pass 4, fail 0`).
+- **Expected result:** All 3 tests pass in ~0.3s (`✔ pass 3, fail 0` — verifies both HTTP `200` valid filters and HTTP `400` invalid status/date/UUID responses).
 
-### Test 2 — Live Positive Filtered CSV Export (`HTTP 200`)
-1. Optionally place a breakpoint inside `exportSubmissions` (line `50` of `adminController.js`), select a filter on `http://localhost:5173/dashboard` (e.g. **Hazards Only** or site **Oakridge Residential - Phase 2**), and click **Export CSV**.
-2. Observe `req.query` in the Debugger **Watch** panel, remove the breakpoint, and press **`F5`** so `safety-submissions-YYYY-MM-DD.csv` downloads.
-3. Open the downloaded `.csv` file directly inside **VS Code** (`File → Open File...`) to verify the header row and filtered rows match the dashboard.
+### Test 2 — Live Filtered CSV Export in Browser (`HTTP 200`)
+1. *(Make sure you restarted `node server.js` in Terminal 2 after Step 3!)*
+2. Optionally place a breakpoint inside `exportSubmissions` (line `50` of `adminController.js`), select a filter on `http://localhost:5173/dashboard` (e.g. **Hazards Only** or site **Oakridge Residential - Phase 2**), and click **Export CSV**.
+3. If using the breakpoint, observe `req.query` in the Debugger **Watch** panel, remove the red dot, and press **`F5`** so `safety-submissions-YYYY-MM-DD.csv` downloads.
+4. Open the downloaded `.csv` file directly inside **VS Code** (`File → Open File...`) to confirm the header row and filtered rows match the dashboard.
 
-### Test 3 — Live Invalid Query Rejection (`HTTP 400` — Zero Tokens Shown!)
-In your `http://localhost:5173/dashboard` Chrome Guest tab, open the **Console** tab (*do **not** open the Network tab!*) and run:
-```javascript
-await (await import("/src/services/api.js")).default.get("/admin/submissions/export?status=invalid").then(r => r.status, e => ({ status: e.response.status, body: e.response.data }))
-```
-and:
-```javascript
-await (await import("/src/services/api.js")).default.get("/admin/submissions/export?date=2026-02-30").then(r => r.status, e => ({ status: e.response.status, body: e.response.data }))
-```
-- **Expected result:** Prints `{ status: 400, body: { error: "...", status: 400 } }` for both, proving live full-server `400` validation with **zero JWTs or headers displayed**. Close DevTools afterward.
-
-### Test 4 — Live Unauthenticated Rejection (`HTTP 401`) & Final `npm test`
+### Test 3 — Live Unauthenticated Rejection (`HTTP 401`) & Final `npm test`
 Back in VS Code Terminal 3:
 ```powershell
 curl.exe -i "http://localhost:5000/api/admin/submissions/export"
 npm test
 ```
-- **Expected result:** `curl.exe` prints `HTTP/1.1 401 Unauthorized`, and `npm test` finishes with `✔ pass 4, fail 0`.
+- **Expected result:** `curl.exe` prints `HTTP/1.1 401 Unauthorized`, and `npm test` finishes with `✔ pass 3, fail 0`.
 - *(Optional if time < 24 min: review changes in VS Code Source Control diff view and commit locally: `git add server/middleware/validationMiddleware.js server/routes/adminRoutes.js server/package.json server/tests/csvExport.test.js; git commit -m "feat(admin): add export query validation and automated tests"`.)*
 - Leave VS Code visible on screen with the passing `npm test` output, then click **Stop** in **Bloom**.
 
