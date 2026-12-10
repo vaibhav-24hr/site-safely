@@ -14,7 +14,7 @@
 ## FILE 1 of 9 — `client/src/index.css` (Existing File)
 
 1. First **DELETE lines `88` to `95`** (from `.btn-primary {` down to `}` of `.btn-primary:hover` — do **not** leave the old `.btn-primary:hover` behind!).
-2. Type lines **`88` to `100`** ( lines below):
+2. Type lines **`88` to `100`** (`+` lines below):
 
 ```text
  86   }
@@ -277,7 +277,7 @@
   4   class AdminController {
 ```
 
-### Spot 2 — Lines `37` to `65` (Add `exportSubmissions` method — Breakpoint later goes on **Line `51`**!)
+### Spot 2 — Lines `37` to `65` (Add `exportSubmissions` method — Breakpoint later goes on **Line `52`**!)
 ```text
  34       }
  35     }
@@ -427,7 +427,7 @@
 2. **After File 7 (Reload Backend):** In Terminal 1 → `Ctrl + C` → `node server.js`
 3. **After File 9 (Run Tests, Lint & Build in 3rd `+` Terminal):**
    - `cd C:\Users\vaibh\Desktop\Project_RAS\server` → `npm test` (`✔ pass 4`)
-   - Breakpoint on **Line `51`** of `adminController.js` → click **Export CSV** → hover `submissions` → remove red dot → press **`F5`**
+   - Breakpoint on **Line `52`** of `adminController.js` (`const csv = buildSubmissionsCsv(submissions);`) → click **Export CSV** → hover `submissions` → remove red dot → press **`F5`**
    - Test filters in browser + open CSV in Excel + check `2020-01-01` disabled button + check `http://localhost:5000/api/admin/submissions/export` (`401`)
    - `cd C:\Users\vaibh\Desktop\Project_RAS\client` → `npm run lint` → `npm run build`
    - `cd C:\Users\vaibh\Desktop\Project_RAS\server` → `npm test`

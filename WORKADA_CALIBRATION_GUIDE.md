@@ -486,8 +486,8 @@ npm test
 ## Step 5 — Breakpoint, Positive/Negative Browser Checks & Build (~10 min)
 
 1. **Hit 1 Breakpoint in VS Code:**
-   - In `server/controllers/adminController.js`, click to the left of **Line `51`** (`const csv = buildSubmissionsCsv(submissions);`) → a **red dot 🔴** appears.
-   - On `http://localhost:5173/dashboard`, click **Export CSV** → VS Code pauses on **Line `51`**! Hover over `submissions`, click the red dot again to remove it, and press **`F5`** → CSV downloads!
+   - In `server/controllers/adminController.js`, click to the left of **Line `52`** (`const csv = buildSubmissionsCsv(submissions);`) → a **red dot 🔴** appears.
+   - On `http://localhost:5173/dashboard`, click **Export CSV** → VS Code pauses on **Line `52`**! Hover over `submissions`, click the red dot again to remove it, and press **`F5`** → CSV downloads!
 2. **Cases That SHOULD Work:**
    - Export **unfiltered** (11 rows), by **Worker** (`David Miller` → 4 rows), and by **Status** (`Hazards Only` → 5 rows). Open the `.csv` in **Excel** (and/or VS Code) to show clean columns and intact commas inside `Notes`.
 3. **Cases That SHOULDN'T Work:**
