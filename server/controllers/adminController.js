@@ -1,5 +1,5 @@
 const adminService = require("../services/adminService");
-const { buildSubmissionsCsv } = require("../utils/csvHelper");
+
 class AdminController {
   async getWorkers(req, res, next) {
     try {
@@ -30,34 +30,6 @@ class AdminController {
       res.status(200).json({ submissions });
     } catch (error) {
       next(error);
-    }
-  }
-
-  async exportSubmissions(req, res, next) {
-    try {
-      const { site_id, worker_id, date, status } = req.query;
-      let submissions = await adminService.getAdminSubmissions({
-        site_id,
-        worker_id,
-        date,
-      });
-      if (status === "safe") {
-        submissions = submissions.filter((s) => s.all_safe);
-      } else if (status === "hazards") {
-        submissions = submissions.filter((s) => !s.all_safe);
-      }
-
-      const csv = buildSubmissionsCsv(submissions);
-      const today = new Date().toISOString().slice(0, 10);
-
-      res.setHeader("Content-Type", "text/csv; charset=utf-8");
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename="safety-submissions-${today}.csv"`,
-      );
-      res.status(200).send(csv);
-    } catch (err) {
-      next(err);
     }
   }
 

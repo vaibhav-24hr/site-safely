@@ -31,7 +31,4 @@ router.delete("/submissions/:id", submissionController.deleteSubmission);
 // GET /api/admin/missing-workers - Who hasn't submitted today
 router.get("/missing-workers", adminController.getMissingWorkers);
 
-// Filter submission as CSV router Feature
-router.get("/submissions/export", adminController.exportSubmissions);
-
 module.exports = router;
