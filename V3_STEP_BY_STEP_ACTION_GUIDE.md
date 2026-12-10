@@ -132,10 +132,10 @@ Add `UUID_REGEX`, `isValidIsoDate`, and `validateExportQuery` right below `PHOTO
 125 +   next();
 126 + }
 127 + 
-128 + module.exports = {
+128   module.exports = {
 129     validateSubmission,
-130     validateExportQuery,
-131 +   PHOTO_UPLOAD_CONFIG,
+130 +   validateExportQuery,
+131     PHOTO_UPLOAD_CONFIG,
 132   };
 ```
 Press **`Ctrl + S`** to save `validationMiddleware.js`.
